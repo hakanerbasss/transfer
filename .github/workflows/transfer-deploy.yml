@@ -1,0 +1,28 @@
+name: Transfer Deploy
+
+# SADECE ELLE tetiklenir — yanlışlıkla her push'ta sunucuya dokunmasın.
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Sunucuya deploy et
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            if [ -d ~/transfer/.git ]; then
+              cd ~/transfer
+              git fetch origin main
+              git reset --hard origin/main
+            else
+              git clone https://github.com/hakanerbasss/transfer ~/transfer
+              cd ~/transfer
+            fi
+            DOMAIN=${{ vars.TRANSFER_DOMAIN || 'transfer.wizaicorp.com' }} bash setup.sh
+            systemctl status transfer --no-pager

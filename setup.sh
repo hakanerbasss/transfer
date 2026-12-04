@@ -3,11 +3,11 @@
 # Diğer servislere (tts, instube, bathonea, whatsapp, sitebot, kripto-bot, atık-toplama)
 # DOKUNMAZ: sistem Python'una pip yok, başka servis restart yok, nginx'te sadece
 # yeni bir dosya eklenir ve `nginx -t` geçmezse geri alınır.
-#   DOMAIN=transfer.wizaicorp.com bash transfer/setup.sh          (HTTP)
-#   DOMAIN=transfer.wizaicorp.com SSL=1 bash transfer/setup.sh    (+ certbot, DNS hazırsa)
+#   DOMAIN=transfer.wizaicorp.com bash setup.sh          (HTTP)
+#   DOMAIN=transfer.wizaicorp.com SSL=1 bash setup.sh    (+ certbot, DNS hazırsa)
 set -euo pipefail
 DOMAIN="${DOMAIN:?DOMAIN=transfer.ornek.com ver}"
-REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 PORT=8004
 ENVF=/root/kodbox.env
 
@@ -17,8 +17,8 @@ if ss -ltn "sport = :$PORT" | grep -q LISTEN && ! systemctl is-active --quiet tr
 fi
 
 # 2) Kendi venv'i (sistem Python'u değişmez)
-[ -d "$REPO_DIR/transfer/.venv" ] || python3 -m venv "$REPO_DIR/transfer/.venv"
-"$REPO_DIR/transfer/.venv/bin/pip" install -q -r "$REPO_DIR/transfer/requirements.txt"
+[ -d "$REPO_DIR/.venv" ] || python3 -m venv "$REPO_DIR/.venv"
+"$REPO_DIR/.venv/bin/pip" install -q -r "$REPO_DIR/requirements.txt"
 
 # 3) Ayar dosyası (repo dışı). Parola yoksa rastgele üretilir ve BİR KEZ gösterilir.
 if [ ! -f "$ENVF" ]; then
